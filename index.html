@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crew Search</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+
+  <!-- ── Search card ───────────────────────────────────────────── -->
+  <div class="container">
+    <header>
+      <h1>Crew Search</h1>
+      <p>Search by person name · Director · Writer · Cast member</p>
+    </header>
+
+    <div class="search-form">
+      <label class="field-label" for="searchInput">Name</label>
+      <div class="search-row">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="e.g. Spielberg, Nolan, Meryl Streep"
+          autocomplete="off"
+        />
+        <button type="button" id="btnSearch" class="btn">Search</button>
+      </div>
+      <div id="searchMsg" class="msg-box" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ── Loading overlay ──────────────────────────────────────── -->
+  <div id="loadingOverlay" hidden>
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Searching…</p>
+  </div>
+
+  <!-- ── Results list ─────────────────────────────────────────── -->
+  <div class="results-section" id="resultsSection" hidden>
+    <div class="results-header">
+      <h2 class="movies-heading">
+        Results
+        <span class="results-count" id="resultsCount"></span>
+      </h2>
+    </div>
+
+    <div id="phoneticBanner" class="phonetic-banner" hidden></div>
+
+    <table class="ratings-table" id="resultsTable">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Gender</th>
+          <th>Nationality</th>
+          <th>Movies</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+
+    <div class="ratings-pagination" id="resultsPagination" style="display:none"></div>
+  </div>
+
+  <!-- ── Person detail ─────────────────────────────────────────── -->
+  <section class="movie-detail subtitle-section" id="personDetail" hidden>
+    <div class="movie-detail-header">
+      <span class="movies-heading" style="margin:0">Person</span>
+      <button class="section-toggle" data-target="personDetailContent">−</button>
+    </div>
+    <div id="personDetailContent" class="movie-detail-content">
+      <div class="detail-sidebar">
+        <img class="detail-poster" id="personPhoto" src="" alt="" />
+        <div id="personRoleBadge" style="margin-top:0.6rem"></div>
+      </div>
+      <div class="detail-body">
+        <h2 class="detail-title" id="personName"></h2>
+        <div class="detail-meta">
+          <div class="detail-col">
+            <div class="meta-item">
+              <span class="meta-label">Gender</span>
+              <span id="personGender"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Born</span>
+              <span id="personBorn"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Age</span>
+              <span id="personAge"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Birthplace</span>
+              <span id="personBirthplace"></span>
+            </div>
+          </div>
+          <div class="detail-col">
+            <div class="meta-item">
+              <span class="meta-label">Nationality</span>
+              <span id="personNationality"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Race</span>
+              <span id="personRace"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Ethnicity</span>
+              <span id="personEthnicity"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Religion</span>
+              <span id="personReligion"></span>
+            </div>
+          </div>
+        </div>
+        <!-- Deep Face analysis -->
+        <div class="detail-deepface" id="personDeepFaceSection" style="display:none">
+          <hr class="deepface-divider" />
+          <p class="deepface-heading">Deep Face</p>
+          <p class="deepface-status" id="dfStatus"></p>
+          <div class="deepface-grid" id="dfGrid" style="display:none">
+            <div class="deepface-item">
+              <span class="meta-label">Age</span>
+              <span id="dfAge"></span>
+            </div>
+            <div class="deepface-item">
+              <span class="meta-label">Gender</span>
+              <span id="dfGender"></span>
+            </div>
+            <div class="deepface-item">
+              <span class="meta-label">Race</span>
+              <span id="dfRace"></span>
+            </div>
+            <div class="deepface-item">
+              <span class="meta-label">Emotion</span>
+              <span id="dfEmotion"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-plot" id="personBioSection" style="display:none">
+          <span class="meta-label">Biography</span>
+          <div id="personBio" class="bio-text"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Ratings histogram ────────────────────────────────────── -->
+  <section class="subtitle-section" id="ratingsSection" hidden>
+    <div class="movie-detail-header">
+      <span class="movies-heading" style="margin:0">Ratings</span>
+      <button class="section-toggle" data-target="ratingsContent">−</button>
+    </div>
+    <div id="ratingsContent" class="subtitle-content">
+      <div id="ratingsGrid" class="ratings-grid"></div>
+    </div>
+  </section>
+
+  <!-- ── Filmography ───────────────────────────────────────────── -->
+  <section class="subtitle-section" id="filmography" hidden>
+    <div class="movie-detail-header">
+      <span class="movies-heading" style="margin:0">
+        Filmography
+        <span class="results-count" id="filmCount"></span>
+      </span>
+      <button class="section-toggle" data-target="filmographyContent">−</button>
+    </div>
+    <div id="filmographyContent" class="subtitle-content">
+      <table class="ratings-table" id="filmsTable">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Title</th>
+            <th>Year</th>
+            <th>Genre</th>
+            <th>Category</th>
+            <th>Characters</th>
+            <th>IMDb</th>
+          </tr>
+        </thead>
+        <tbody id="filmsBody"></tbody>
+      </table>
+      <div class="ratings-pagination" id="filmsPagination" style="display:none"></div>
+    </div>
+  </section>
+
+</body>
+</html>
