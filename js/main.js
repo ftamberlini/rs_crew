@@ -392,6 +392,26 @@ async function fetchRatings(personId) {
 
 // ── Deep Face ─────────────────────────────────────────────────────────────────
 
+function _weightsTooltip(obj) {
+  if (!obj) return null;
+  return Object.entries(obj)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `${k.charAt(0).toUpperCase() + k.slice(1)}  ${v.toFixed(1)}%`)
+    .join('\n');
+}
+
+function _setDfValue(id, text, tooltip) {
+  const el = document.getElementById(id);
+  el.textContent = text || '—';
+  if (tooltip) {
+    el.className        = 'df-weighted';
+    el.dataset.tooltip  = tooltip;
+  } else {
+    el.className = '';
+    delete el.dataset.tooltip;
+  }
+}
+
 async function fetchDeepFace(photoUrl) {
   const section = document.getElementById('personDeepFaceSection');
   const status  = document.getElementById('dfStatus');
@@ -413,10 +433,10 @@ async function fetchDeepFace(photoUrl) {
       return;
     }
 
-    document.getElementById('dfAge').textContent     = df.age     != null ? `${df.age}` : '—';
-    document.getElementById('dfGender').textContent  = df.gender  || '—';
-    document.getElementById('dfRace').textContent    = df.race    || '—';
-    document.getElementById('dfEmotion').textContent = df.emotion || '—';
+    document.getElementById('dfAge').textContent = df.age != null ? `${df.age}` : '—';
+    _setDfValue('dfGender',  df.gender  || '—', _weightsTooltip(df.gender_weights));
+    _setDfValue('dfRace',    df.race    || '—', _weightsTooltip(df.race_weights));
+    _setDfValue('dfEmotion', df.emotion || '—', _weightsTooltip(df.emotion_weights));
 
     status.style.display = 'none';
     grid.style.display   = '';

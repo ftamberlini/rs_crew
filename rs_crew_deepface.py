@@ -8,9 +8,12 @@ lets the main server survive: if the child crashes we return None gracefully.
 
 import json
 import logging
+import os
 import subprocess
 import sys
 import textwrap
+
+_MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
 _WORKER = textwrap.dedent("""
     import sys, json, os
@@ -41,14 +44,20 @@ _WORKER = textwrap.dedent("""
         def _cap(v):
             return v.capitalize() if v else None
 
+        def _weights(d):
+            return {k: round(float(v), 2) for k, v in d.items()} if d else None
+
         g = (r.get('dominant_gender') or '').lower()
         gender = {'man': 'Male', 'woman': 'Female', 'male': 'Male', 'female': 'Female'}.get(g) or _cap(g)
 
         print(json.dumps({
-            'age':     int(r['age']) if r.get('age') is not None else None,
-            'gender':  gender,
-            'emotion': _cap(r.get('dominant_emotion')),
-            'race':    (r.get('dominant_race') or '').title() or None,
+            'age':             int(r['age']) if r.get('age') is not None else None,
+            'gender':          gender,
+            'gender_weights':  _weights(r.get('gender')),
+            'emotion':         _cap(r.get('dominant_emotion')),
+            'emotion_weights': _weights(r.get('emotion')),
+            'race':            (r.get('dominant_race') or '').title() or None,
+            'race_weights':    _weights(r.get('race')),
         }))
     except Exception:
         import traceback; traceback.print_exc(file=sys.stderr)
@@ -67,11 +76,13 @@ class DeepFaceAnalyzer:
         if not image_url:
             return None
         try:
+            env = {**os.environ, "DEEPFACE_HOME": _MODELS_DIR}
             proc = subprocess.run(
                 [sys.executable, "-c", _WORKER, image_url],
                 capture_output=True,
                 text=True,
                 timeout=120,
+                env=env,
             )
             if proc.returncode not in (0,):
                 logging.warning(

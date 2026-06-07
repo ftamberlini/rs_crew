@@ -471,6 +471,35 @@ select:focus {
 
 .bio-expand-btn:hover { text-decoration: underline; }
 
+/* ── Deep Face tooltip ──────────────────────────────────────── */
+.df-weighted {
+  cursor: help;
+  text-decoration: underline dotted var(--c-border);
+  position: relative;
+  display: inline-block;
+}
+
+.df-weighted::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  background: #2d3035;
+  color: #f0ede8;
+  padding: 0.35rem 0.6rem;
+  border-radius: 5px;
+  font-size: 0.73rem;
+  white-space: pre;
+  line-height: 1.7;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 20;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.df-weighted:hover::after { opacity: 1; }
+
 /* ── Deep Face section ──────────────────────────────────────── */
 .detail-deepface {
   display: flex;
